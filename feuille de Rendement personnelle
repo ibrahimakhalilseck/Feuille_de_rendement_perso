@@ -1,0 +1,184 @@
+/** @OnlyCurrentDoc 
+
+function Macrosanstitre() {
+  var spreadsheet = SpreadsheetApp.getActive();
+  spreadsheet.getRange('A1:B1').activate();
+  spreadsheet.duplicateActiveSheet();
+  spreadsheet.getRange('B49:J91').activate();
+  spreadsheet.getActiveRangeList().clear({contentsOnly: true, skipFilteredRows: true});
+};*/
+
+function onOpen() {
+  var spreadsheet = SpreadsheetApp.getActive();
+  var sheets = spreadsheet.getSheets();
+  var lastSheet = sheets[sheets.length - 1];
+  spreadsheet.setActiveSheet(lastSheet);
+  //Mise à jour 13/01/2025
+  //exécuter le script NEWDATE à l'ouverture de la feuille Google Sheets
+  NEWDATE()
+  //fin màj 13/01/2025
+}
+
+function NEWDATE() {
+  var spreadsheet = SpreadsheetApp.getActive();
+  var CellName = Utilities.formatDate(new Date(), "GMT", "dd/MM/yyyy HH:mm:ss");
+  var sheetName = Utilities.formatDate(new Date(), "GMT", "dd/MM/yyyy");
+  if (spreadsheet.getSheetByName(sheetName)) {
+    return "La feuille existe déjà";
+  }
+  spreadsheet.getRange('B62:B167').activate();
+  spreadsheet.getCurrentCell().setValue(CellName);
+  spreadsheet.duplicateActiveSheet();
+  spreadsheet.moveActiveSheet(spreadsheet.getNumSheets());
+  spreadsheet.getActiveSheet().setName(sheetName);
+  spreadsheet.getRange('C62:J230').activate();
+  spreadsheet.getActiveRangeList().clear({contentsOnly: true, skipFilteredRows: true});
+  spreadsheet.getRange('C62').activate();
+
+  // MAJ N2 30/10/24
+  // Verrouiller la page précédente avec un avertissement
+  var previousSheet = spreadsheet.getSheets()[spreadsheet.getNumSheets() - 2];
+  var protectionPrevious = previousSheet.protect();
+  protectionPrevious.setWarningOnly(true);
+
+  /**  Verrouiller les lignes 1:55 et colonnes A:B de la nouvelle page avec un avertissement
+  var rangeToProtect = sheetName.getRange('1:55').union(sheetName.getRange('A:B'));
+  var protectionNew = rangeToProtect.protect();
+  protectionNew.setWarningOnly(true);
+
+  // Protéger la nouvelle feuille pour empêcher la copie et la renomination manuelle
+  spreadsheet.getSheetByName(sheetName)
+  var sheetProtection = sheetName.protect().setWarningOnly(true);
+  var unprotected = sheetProtection.getRange(); // Aucune plage non protégée
+  sheetProtection **/
+};
+
+
+
+
+/**function LASTDATE() {
+  var spreadsheet = SpreadsheetApp.getActive();
+  var sheetName = "SPECIFIER LA DATE (dd/MM/yyyy)";
+  var sheetExists = true;
+  var i = 0;
+  while (sheetExists) {
+    if (i == 0) {
+      var name = sheetName;
+    } else {
+      var name = "SPECIFIER LA DATE" + " "+"("+ " - " + i +")";
+    }
+    if (spreadsheet.getSheetByName(name)) {
+      i++;
+    } else {
+      sheetExists = false;
+    }
+  }
+  spreadsheet.getRange('B53:B70').activate();
+  spreadsheet.getCurrentCell().setValue(name);
+  spreadsheet.duplicateActiveSheet();
+  spreadsheet.moveActiveSheet(1);
+  spreadsheet.getActiveSheet().setName(name);
+  spreadsheet.getRange('C53:J230').activate();
+  spreadsheet.getActiveRangeList().clear({contentsOnly: true, skipFilteredRows: true});
+  spreadsheet.getRange('C53').activate();
+};
+
+
+function LASTDATE() {
+  var spreadsheet = SpreadsheetApp.getActive();
+  var sheetName = "SPECIFIER LA DATE (dd/MM/yyyy)";
+  var sheetExists = true;
+  var i = 0;
+  while (sheetExists) {
+    if (i == 0) {
+      var name = sheetName;
+    } else {
+      var name = "SPECIFIER LA DATE" + " "+"("+ " - " + i +")";
+    }
+    if (spreadsheet.getSheetByName(name)) {
+      i++;
+    } else {
+      sheetExists = false;
+    }
+  }
+  var newSheet = spreadsheet.duplicateActiveSheet();
+  var sheets = spreadsheet.getSheets();
+  var lastSheetIndex = sheets.length - 1;
+  spreadsheet.setActiveSheet(newSheet);
+  spreadsheet.moveActiveSheet(lastSheetIndex);
+  newSheet.setName(name);
+  spreadsheet.getRange('C53:J230').clear({contentsOnly: true, skipFilteredRows: true});
+  spreadsheet.getRange('C53').activate();
+};**/
+
+
+function LASTDATE() {
+  var spreadsheet = SpreadsheetApp.getActive();
+  var sheetName = "SPECIFIER LA DATE (dd/MM/yyyy)";
+  var sheetExists = true;
+  var i = 0;
+  while (sheetExists) {
+    if (i == 0) {
+      var name = sheetName;
+    } else {
+      var name = "SPECIFIER LA DATE" + " " + "(" + " - " + i + ")";
+    }
+    if (spreadsheet.getSheetByName(name)) {
+      i++;
+    } else {
+      sheetExists = false;
+    }
+  }
+  var newSheet = spreadsheet.duplicateActiveSheet();
+  var sheets = spreadsheet.getSheets();
+  
+  // Créer un tableau avec les noms des feuilles pour la boîte de dialogue
+  var sheetNames = sheets.map(function(sheet) { return sheet.getName(); });
+  
+  // Demander à l'utilisateur de choisir une feuille existante
+  var ui = SpreadsheetApp.getUi();
+  var responseSheet = ui.prompt('Veuillez choisir une feuille existante parmi les suivantes :\n' + sheetNames.join('\n'), ui.ButtonSet.OK_CANCEL);
+  
+  if (responseSheet.getSelectedButton() == ui.Button.OK) {
+    var chosenSheetName = responseSheet.getResponseText();
+    var chosenSheet = spreadsheet.getSheetByName(chosenSheetName);
+    
+    if (chosenSheet) {
+      // Demander à l'utilisateur de choisir 'avant' ou 'après'
+      var responsePosition = ui.prompt('Voulez-vous placer la nouvelle feuille "avant" ou "après" la feuille "' + chosenSheetName + '" ?', 'Tapez "avant" ou "après"', ui.ButtonSet.OK_CANCEL);
+      
+      if (responsePosition.getSelectedButton() == ui.Button.OK) {
+        var position = responsePosition.getResponseText().toLowerCase();
+        var index = sheets.indexOf(chosenSheet) + (position === "après" ? 1 : 0);
+        
+        // Vérifier si la position est 'avant' ou 'après' et déplacer la feuille
+        if (position === "avant" || position === "après") {
+          spreadsheet.setActiveSheet(newSheet);
+          spreadsheet.moveActiveSheet(index);
+        } else {
+          ui.alert("Vous devez taper 'avant' ou 'après'. La feuille sera placée à la fin.");
+          spreadsheet.moveActiveSheet(sheets.length);
+        }
+      } else {
+        // Si l'utilisateur a cliqué sur Annuler, placer la feuille à la fin
+        spreadsheet.moveActiveSheet(sheets.length);
+      }
+    } else {
+      ui.alert("La feuille spécifiée n'existe pas. La feuille sera placée à la fin.");
+      spreadsheet.moveActiveSheet(sheets.length);
+    }
+  } else {
+    // Si l'utilisateur a cliqué sur Annuler, placer la feuille à la fin
+    spreadsheet.moveActiveSheet(sheets.length);
+  }
+  
+  newSheet.setName(name);
+  spreadsheet.getRange('C62:J230').clear({contentsOnly: true, skipFilteredRows: true});
+  spreadsheet.getRange('C62').activate();
+
+  // MAJ N2 30/10/24
+  // Verrouiller la page précédente avec un avertissement
+  var previousSheet = spreadsheet.getSheets()[spreadsheet.getNumSheets() - 2];
+  var protectionPrevious = previousSheet.protect();
+  protectionPrevious.setWarningOnly(true);
+}
